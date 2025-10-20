@@ -45,14 +45,11 @@ const readSingeleUser = async (req, res) => {
 
 const createUser = async (req, res) => {
   try {
-    const { name, email, age } = req.body //TODO: Validate email some more
+    const { name, email, age } = req.body
 
     const schema = Joi.object({
       name: Joi.string().min(3).max(20).trim().required(),
-      email: Joi.string()
-        .email()
-        .trim()
-        .required(),
+      email: Joi.string().email().trim().required(),
       age: Joi.number().positive().required(),
     })
 
@@ -71,11 +68,11 @@ const createUser = async (req, res) => {
     const checkForValidEmail = await isValidEmailDomain(email)
     if (!checkForValidEmail) {
       return res.status(400).json({
-        message: "Invaid email domain"
+        message: "Invaid email domain",
       })
     }
 
-    // TODO: to check further if email exists, send a verification email: 
+    // TODO: to check further if email exists, send a verification email:
     // where the user will verify then a successful creation happens
     const newUser = await userModel.create({
       name,
@@ -121,9 +118,7 @@ const updateUser = async (req, res) => {
     }
 
     if (email) {
-      const emailSchema = Joi.string()
-        .email()
-        .trim()
+      const emailSchema = Joi.string().email().trim()
       const { error } = emailSchema.validate(email)
       if (error) {
         return res.status(400).json({ message: error.details[0].message })
@@ -142,6 +137,13 @@ const updateUser = async (req, res) => {
     if (!findUserToUpdate) {
       return res.status.json({
         message: "User not found",
+      })
+    }
+
+    const checkForValidEmail = await isValidEmailDomain(email)
+    if (!checkForValidEmail) {
+      return res.status(400).json({
+        message: "Invaid email domain",
       })
     }
 
